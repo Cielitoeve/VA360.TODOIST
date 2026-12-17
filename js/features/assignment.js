@@ -37,19 +37,19 @@
 
   extend('taskFields', {
     key: 'assigneeId', order: 10, label: 'Responsable',
-    create({ projectId, value }) {
+    create({ form, projectId, value }) {
       const wanted = value || displaced;
       const users = assignableUsers(projectId);
       const options = users.map(user => h('option', { value: user.id }, labelOf(user)));
       // Quien completó una tarea puede haber perdido el acceso después: se sigue mostrando mientras
       // no se cambie, para que el formulario no diga que la tarea está sin asignar.
-      const { task } = currentView();
+      const task = form === taskForm ? currentView().task : null;
       const isSaved = wanted && task?.assigneeId === wanted && task.projectId === projectId;
       if (isSaved && !users.some(user => user.id === wanted)) {
         options.push(h('option', { value: wanted }, `${assigneeOf(task).name} (sin acceso)`));
       }
       const select = h('select', {
-        'data-focus': task ? 'task-assignee' : 'quick-assignee', onchange: () => { delete select.dataset.displaced; },
+        'data-focus': form === taskForm ? 'task-assignee' : 'quick-assignee', onchange: () => { delete select.dataset.displaced; },
       }, h('option', { value: '' }, 'Sin asignar'), ...options);
       select.value = wanted;
       if (select.selectedIndex < 0) {
@@ -142,7 +142,7 @@
 
   extend('views', {
     key: 'asignadas-a-mi', order: 40, name: 'Asignadas a mí',
-    visible: () => currentUser().role !== 'guest', // a un invitado no se le pueden asignar tareas
+    visible: () => can('task.create', ''), // la misma regla que decide a quién se le puede asignar
     test: task => !task.doneAt && task.assigneeId === currentUser().id,
     defaults: () => ({ assigneeId: currentUser().id }),
   });

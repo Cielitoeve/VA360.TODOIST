@@ -271,6 +271,9 @@
     return new Blob([bytes]);
   }
 
+  /** Lee el contenido de verdad, porque un Blob dañado sigue diciendo su tamaño. */
+  const readableSize = async blob => (blob ? (await blob.arrayBuffer()).byteLength : -1);
+
   /** En la copia: { id de adjunto: contenido en base64 }. Lo que falta o no es válido queda como no disponible. */
   extend('backupParts', {
     key: 'files',
@@ -289,10 +292,11 @@
     },
     async restore(files, data) {
       if (!files || typeof files !== 'object') return;
-      // El contenido de un id nunca cambia. No pisar el que ya está permite deshacer la importación.
-      const stored = new Set((await fileStore.list()).map(file => file.id));
-      for (const { id } of data.attachments) {
-        if (stored.has(id) || !Object.hasOwn(files, id)) continue;
+      for (const { id, size } of data.attachments) {
+        if (!Object.hasOwn(files, id)) continue;
+        // El contenido de un id nunca cambia. Si el guardado está bien no se pisa, y así se puede deshacer la importación.
+        const stored = await fileStore.get(id).then(readableSize).catch(() => -1);
+        if (stored === size) continue;
         const blob = fromBase64(files[id]);
         if (blob) await fileStore.put(id, blob);
       }
@@ -307,9 +311,12 @@
     async run() {
       // Sus archivos podrían pertenecer a los datos que alguien quiera recuperar.
       if (await repository.hasDamagedData()) return;
-      const limit = Date.now() - ORPHAN_AGE;
-      for (const { id, createdAt } of await fileStore.list()) {
-        if (createdAt < limit && !byId('attachments', id)) await fileStore.delete(id);
+      // Primero se marcan y se borran en un arranque posterior: otra pestaña puede estar a punto de deshacer el borrado.
+      for (const { id, orphanedAt } of await fileStore.list()) {
+        if (byId('attachments', id)) {
+          if (orphanedAt) await fileStore.setOrphanedAt(id, 0);
+        } else if (!orphanedAt) await fileStore.setOrphanedAt(id, Date.now());
+        else if (orphanedAt < Date.now() - ORPHAN_AGE) await fileStore.delete(id);
       }
     },
   });

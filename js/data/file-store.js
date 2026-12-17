@@ -32,16 +32,25 @@ const fileStore = {
     });
   },
 
-  put(id, blob) { return this.run('readwrite', files => files.put({ id, blob, createdAt: Date.now() })); },
+  put(id, blob) { return this.run('readwrite', files => files.put({ id, blob })); },
 
   /** Devuelve el Blob, o null si no está en este navegador. */
   async get(id) { return (await this.run('readonly', files => files.get(id)))?.blob || null; },
 
   delete(id) { return this.run('readwrite', files => files.delete(id)); },
 
-  /** [{ id, createdAt }] de todo lo guardado. */
+  /** Anota desde cuándo no lo usa ningún adjunto; 0 si vuelve a estar en uso. */
+  setOrphanedAt(id, orphanedAt) {
+    return this.run('readwrite', files => {
+      const request = files.get(id);
+      request.onsuccess = () => { if (request.result) files.put({ ...request.result, orphanedAt }); };
+      return request;
+    });
+  },
+
+  /** [{ id, orphanedAt }] de todo lo guardado. */
   async list() {
     const records = await this.run('readonly', files => files.getAll());
-    return records.map(({ id, createdAt }) => ({ id, createdAt }));
+    return records.map(({ id, orphanedAt = 0 }) => ({ id, orphanedAt }));
   },
 };

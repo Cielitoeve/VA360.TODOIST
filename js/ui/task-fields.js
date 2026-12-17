@@ -14,7 +14,7 @@ function fillSelects(form) {
 function mountTaskFields(form, values) {
   const projectId = form.elements.projectId.value;
   $('[data-fields]', form).replaceChildren(...extensions.taskFields.map(field => {
-    const control = field.create({ projectId, value: values[field.key] ?? '' });
+    const control = field.create({ form, projectId, value: values[field.key] ?? '' });
     control.name = field.key;
     return h('label', {}, h('span', { class: 'field-label' }, field.label), control);
   }));

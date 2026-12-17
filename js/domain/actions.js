@@ -47,7 +47,7 @@ async function setCurrentUser(id) {
   const user = existing('users', id);
   demand(user.active, 'Ese usuario está desactivado.');
   session.userId = id;
-  sessionStore.save(session);
+  sessionStore.save({ userId: id });
   hideToast(); // el "deshacer" pendiente era de otra persona
   render();
   resetQuickAdd();
@@ -55,7 +55,7 @@ async function setCurrentUser(id) {
 
 async function setGroupBy(groupBy) {
   session.groupBy = groupBy;
-  sessionStore.save(session);
+  sessionStore.save({ groupBy });
   render();
 }
 

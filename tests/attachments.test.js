@@ -34,8 +34,8 @@
     return new Uint8Array(await blob.arrayBuffer());
   }
   /** Guarda un archivo con la fecha indicada, como si se hubiera subido entonces. */
-  const storeFile = (app, id, createdAt) => app.get(`fileStore.run('readwrite', files =>
-    files.put({ id: '${id}', blob: new Blob(['x']), createdAt: ${createdAt} }))`);
+  const storeFile = (app, id, orphanedAt) => app.get(`fileStore.run('readwrite', files =>
+    files.put({ id: '${id}', blob: new Blob(['x']), orphanedAt: ${orphanedAt} }))`);
   const storedIds = async app => (await app.get('fileStore.list()')).map(file => file.id).sort();
 
   test('adjuntos: se suben varios, se ven en la lista y siguen al recargar', async () => {
@@ -213,7 +213,7 @@
   test('adjuntos: una copia sin archivos o mal formada no rompe la importación', async () => {
     const app = await openApp({ data: fixture() });
     const data = fixture();
-    data.attachments = ['bueno', 'numero', 'roto', 'toString'].map(id => ({ id, taskId: 'libre', name: id, type: '', size: 1, createdAt: 1 }));
+    data.attachments = ['bueno', 'numero', 'roto', 'toString'].map(id => ({ id, taskId: 'libre', name: id, type: '', size: 4, createdAt: 1 }));
     app.window.data = data;
     for (const value of ['undefined', 'null', '"texto"', '[]', '7']) await app.get(`${backupPart}.restore(${value}, data)`);
     equal(await storedIds(app), []);
@@ -222,6 +222,9 @@
     equal(await (await app.get("fileStore.get('bueno')")).text(), 'hola');
     await app.get(`${backupPart}.restore({ bueno: 'b3Rybw==' }, data)`);
     equal(await (await app.get("fileStore.get('bueno')")).text(), 'hola', 'no pisa lo que ya está');
+    await app.get("fileStore.put('bueno', new Blob(['dañado y con otro tamaño']))");
+    await app.get(`${backupPart}.restore({ bueno: 'aG9sYQ==' }, data)`);
+    equal(await (await app.get("fileStore.get('bueno')")).text(), 'hola', 'sí repara lo dañado');
   });
 
   test('adjuntos: al arrancar se limpia lo que ya no se usa', async () => {
@@ -230,7 +233,7 @@
     const app = await openApp({ data });
     await storeFile(app, 'usado', 1);
     await storeFile(app, 'viejo', 1);
-    await storeFile(app, 'reciente', Date.now());
+    await storeFile(app, 'reciente', 0);
     localStorage.setItem('todo-app-prueba-dañado', '{roto');
     await app.reload();
     await app.get("extensions.startup.find(s => s.key === 'attachments').run()");
@@ -238,6 +241,10 @@
     localStorage.removeItem('todo-app-prueba-dañado');
     await app.reload();
     await app.until(async () => (await storedIds(app)).length === 2);
-    equal(await storedIds(app), ['reciente', 'usado']);
+    equal(await storedIds(app), ['reciente', 'usado'], 'lo recién abandonado se conserva un día');
+    await app.until(async () => {
+      const files = await app.get('fileStore.list()');
+      return files.find(f => f.id === 'reciente').orphanedAt > 0 && files.find(f => f.id === 'usado').orphanedAt === 0;
+    }, 'se marca el abandonado y se desmarca el que está en uso');
   });
 }

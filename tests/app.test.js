@@ -233,3 +233,28 @@ test('recorrido: el equipo completo, de los datos antiguos a la copia', async ()
   assert(app.visible('.comments-form'), 'la invitada puede comentar');
   assert(!app.$('[href="#equipo"]') && !app.$('[href="#asignadas-a-mi"]'));
 });
+
+test('otra pestaña: cada una conserva su usuario', async () => {
+  const app = await openApp({ data: fixture() });
+  equal(app.get('currentUser().id'), 'ana');
+  const session = 'todo-app-prueba-session';
+  localStorage.setItem(session, JSON.stringify({ userId: 'bruno' }));
+  const data = fixture();
+  data.tasks[0].title = 'Cambiada fuera';
+  localStorage.setItem('todo-app-prueba', JSON.stringify(data));
+  await app.until(() => app.document.body.textContent.includes('Cambiada fuera'));
+  equal(app.get('currentUser().id'), 'ana');
+  await app.get("setGroupBy('priority')");
+  equal(JSON.parse(localStorage.getItem(session)), { userId: 'bruno', groupBy: 'priority' }, 'agrupar no cambia el usuario guardado');
+});
+
+test('otra pestaña: si desactivan a quien la usa, se avisa y se descarta lo que tenía a medias', async () => {
+  const app = await openApp({ data: fixture(), userId: 'bruno', hash: 't-libre' });
+  app.fill('#task-form [name=title]', 'A medias');
+  app.fill('.comments-field', 'De Bruno');
+  const data = fixture();
+  data.users[1].active = false;
+  localStorage.setItem('todo-app-prueba', JSON.stringify(data));
+  await app.until(() => app.visible('#toast') && app.text('#toast').includes('Ana Ruiz'));
+  equal([app.find('#task-form [name=title]').value, app.find('.comments-field').value], ['Tarea libre', '']);
+});

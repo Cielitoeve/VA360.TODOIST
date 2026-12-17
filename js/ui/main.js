@@ -27,8 +27,19 @@ async function reload() {
   commits++;
   hideToast();
   if (!await openData()) return;
+  const user = currentUser();
+  if (user.id === session.userId) {
+    render();
+    refreshQuickAdd();
+    return;
+  }
+  // Han desactivado a quien usaba esta pestaña: lo que tuviera a medias no puede pasar a nombre de otra persona.
+  session.userId = user.id;
+  discardUnsavedWork();
+  quickAdd.elements.title.value = '';
   render();
-  refreshQuickAdd();
+  resetQuickAdd();
+  toast(`El usuario de esta pestaña ya no está activo. Ahora la usas como ${user.name}.`);
 }
 repository.onExternalChange(reload);
 
@@ -60,6 +71,7 @@ async function openData() {
 
 async function start() {
   if (!await openData()) return;
+  loadSession();
   render();
   resetQuickAdd();
   document.documentElement.dataset.ready = 'true';

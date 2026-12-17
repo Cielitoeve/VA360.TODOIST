@@ -55,18 +55,22 @@ async function loadState() {
     await repository.setAside('dañado');
     raw = null;
   }
-  if (!session.userId) session = sessionStore.load();
   if (raw?.version === SCHEMA_VERSION) return;
 
   // Primer uso o datos antiguos: se guardan ya, para que los ids nuevos no cambien al recargar.
   if (raw) {
-    session.groupBy ||= String(raw.groupBy || '');
-    sessionStore.save(session);
+    if (raw.groupBy && !sessionStore.load().groupBy) sessionStore.save({ groupBy: String(raw.groupBy) });
     try { await repository.setAside('respaldo-v1'); } catch { /* sin espacio: la migración no pierde datos */ }
   } else {
     state = initialData();
   }
   await save();
+}
+
+/** Al abrir la pestaña. Fija quién la usa, para que no cambie por lo que se haga en otra. */
+function loadSession() {
+  session = sessionStore.load();
+  session.userId = currentUser().id;
 }
 
 /* ---------- Consultas ---------- */

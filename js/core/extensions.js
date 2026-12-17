@@ -11,7 +11,7 @@
  * groupings        Opción de «Agrupar». { name, groupOf(task): { order, name, color?, project?, late? } }
  *                  `order` identifica al grupo: dos grupos distintos no pueden compartirlo.
  * taskFields       Campo en el formulario rápido y en la pantalla de tarea; `key` es el campo de la tarea.
- *                  { label, create({ projectId, value }): control con .value }
+ *                  { label, create({ form, projectId, value }): control con .value }
  *                  Se vuelve a crear al cambiar el proyecto. Si `value` no es válido, debe quedar vacío.
  * rowMeta          Detalle bajo el título en la lista. { render(task): Node|null } Sin controles: va dentro de un botón.
  * rowActions       Controles al final de la fila. { render(task): Node|null }

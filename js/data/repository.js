@@ -52,7 +52,8 @@ const sessionStore = {
     }
   },
 
-  save(session) {
-    try { localStorage.setItem(this.key, JSON.stringify(session)); } catch { /* solo es una preferencia */ }
+  /** Guarda solo lo indicado: lo demás puede haberlo cambiado otra pestaña. */
+  save(changes) {
+    try { localStorage.setItem(this.key, JSON.stringify({ ...this.load(), ...changes })); } catch { /* solo es una preferencia */ }
   },
 };
