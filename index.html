@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tareas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <nav id="views" class="nav" aria-label="Vistas"></nav>
+    <div class="nav-head">
+      <h2>Proyectos</h2>
+      <button id="new-project" class="icon-btn" type="button" aria-label="Nuevo proyecto" title="Nuevo proyecto">+</button>
+    </div>
+    <nav id="projects" class="nav" aria-label="Proyectos"></nav>
+    <div class="backup">
+      <button id="export" class="link-btn" type="button">Exportar copia</button>
+      <button id="import" class="link-btn" type="button">Importar</button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="heading">
+        <h1 id="title"></h1>
+        <button id="edit-project" class="link-btn" type="button">Editar proyecto</button>
+      </div>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Buscar en todo" aria-label="Buscar en todas las tareas" title="Atajo: /">
+        <select id="group" aria-label="Agrupar tareas">
+          <option value="date">Por fecha</option>
+          <option value="project">Por proyecto</option>
+          <option value="priority">Por prioridad</option>
+        </select>
+      </div>
+    </header>
+
+    <form id="quick-add" class="quick-add" autocomplete="off">
+      <input name="title" class="quick-title" placeholder="Añadir una tarea" aria-label="Nueva tarea" title="Atajo: N" maxlength="300" required>
+      <div class="quick-opts">
+        <select name="projectId" aria-label="Proyecto"></select>
+        <input name="due" type="date" aria-label="Fecha límite">
+        <select name="priority" aria-label="Prioridad"></select>
+        <button class="primary" type="submit">Añadir</button>
+      </div>
+    </form>
+
+    <div id="list"></div>
+  </main>
+
+  <dialog id="task-dialog" aria-labelledby="task-dialog-title">
+    <form autocomplete="off">
+      <h2 id="task-dialog-title">Editar tarea</h2>
+      <label>Tarea <input name="title" maxlength="300" required></label>
+      <label>Notas <textarea name="notes" rows="4"></textarea></label>
+      <div class="fields">
+        <label>Proyecto <select name="projectId"></select></label>
+        <label>Fecha límite <input name="due" type="date"></label>
+        <label>Prioridad <select name="priority"></select></label>
+      </div>
+      <footer>
+        <button class="danger" type="button" data-delete>Eliminar</button>
+        <span class="spacer"></span>
+        <button type="button" data-close>Cancelar</button>
+        <button class="primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="project-dialog" aria-labelledby="project-dialog-title">
+    <form autocomplete="off">
+      <h2 id="project-dialog-title"></h2>
+      <label>Nombre <input name="name" maxlength="60" required></label>
+      <fieldset>
+        <legend>Color</legend>
+        <div id="swatches" class="swatches"></div>
+      </fieldset>
+      <footer>
+        <button class="danger" type="button" data-delete>Eliminar</button>
+        <span class="spacer"></span>
+        <button type="button" data-close>Cancelar</button>
+        <button class="primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span></span>
+    <button type="button">Deshacer</button>
+  </div>
+</body>
+</html>
