@@ -1,1 +1,56 @@
 /* Acceso a proyectos */
+
+/* Diálogo: la lista se desplaza para que el diálogo no crezca con el equipo. */
+.access-members { min-width: 0; }
+.access-list {
+  max-height: min(220px, 35vh);
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  list-style: none;
+  overflow-y: auto;
+}
+.access-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.access-option:hover { background: var(--hover); }
+.access-option:has(:disabled) { background: none; cursor: default; }
+/* Los anchos corrigen el 100 % que reciben los hijos directos de las etiquetas del diálogo. */
+.access-option input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--accent); cursor: inherit; }
+.access-option .avatar { width: 26px; font-size: 11px; font-weight: 700; }
+.access-option .access-name { flex: 1; width: auto; overflow-wrap: anywhere; }
+.access-option .access-role { flex: none; width: auto; color: var(--muted); font-size: 13px; }
+.access-hint { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+/* Cabecera del proyecto */
+.access-heading { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; vertical-align: middle; }
+.access-people { display: inline-flex; }
+.access-people > * { box-shadow: 0 0 0 2px var(--bg); }
+/* Se montan lo justo para no tapar las iniciales. */
+.access-people > * + * { margin-left: -2px; }
+.access-more {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 13px;
+  background: var(--line);
+  font-size: 12px;
+  font-weight: 600;
+}
+.access-readonly {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
