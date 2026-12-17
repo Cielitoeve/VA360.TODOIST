@@ -1,0 +1,18 @@
+/* Pantalla de tarea */
+.task-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 14px; }
+.task-top > a { text-decoration: none; font-size: 14px; }
+.task-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.task-form { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.task-form fieldset { display: grid; gap: 14px; min-width: 0; }
+.task-form label { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 600; }
+.task-form label > :not(.field-label) { width: 100%; min-width: 0; font-weight: 400; font-size: 15px; }
+.task-form textarea { resize: vertical; }
+.task-form footer { display: flex; gap: 8px; }
+.task-form-title { width: 100%; padding-left: 0; border-color: transparent; background: none; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.task-form-title:hover:enabled { border-color: var(--line); }
+.task-form :disabled { opacity: 1; color: inherit; }
+
+.task-info { margin: 10px 4px 0; color: var(--muted); font-size: 13px; }
+.task-section { margin-top: 30px; }
+.task-section > h2 { margin-bottom: 10px; font-size: 17px; }

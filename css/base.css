@@ -66,6 +66,10 @@ button.primary {
 }
 button.primary:hover { filter: brightness(1.08); }
 button.danger { color: var(--danger); }
+button:disabled { opacity: .55; cursor: default; }
+
+.btn { min-height: 38px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.btn:hover:enabled { background: var(--hover); }
 
 .link-btn {
   padding: 4px 0;
@@ -117,6 +121,20 @@ button.danger { color: var(--danger); }
 
 .dot { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
 
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 78%, #000);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .nav-head {
   display: flex;
   align-items: center;
@@ -133,7 +151,7 @@ main { width: 100%; max-width: 860px; margin: 0 auto; padding: 28px 32px 96px; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
 .heading { flex: 1 1 240px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
-.heading h1 { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.heading h1 { display: inline-flex; align-items: center; gap: 10px; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .tools { display: flex; gap: 8px; }
 .tools input { width: 190px; min-width: 0; }
 
@@ -149,6 +167,10 @@ main { width: 100%; max-width: 860px; margin: 0 auto; padding: 28px 32px 96px; }
 .quick-opts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
 .quick-opts select, .quick-opts input { max-width: 190px; font-size: 14px; }
 .quick-opts .primary { margin-left: auto; }
+/* Los campos de las extensiones se colocan como uno más de la fila. */
+.extra-fields { display: contents; }
+.quick-opts .extra-fields > label { min-width: 0; }
+.quick-opts .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .group { margin-top: 28px; }
 .group-head { display: flex; align-items: center; gap: 8px; padding: 0 4px 8px; font-size: 15px; font-weight: 600; }
@@ -252,6 +274,8 @@ legend { padding: 0 0 8px; font-size: 14px; font-weight: 600; }
   cursor: pointer;
 }
 .swatches input:checked { box-shadow: 0 0 0 2px var(--ink); }
+.project-extra { display: grid; gap: 14px; }
+.project-extra:empty { display: none; }
 
 .toast {
   position: fixed;
@@ -283,5 +307,7 @@ legend { padding: 0 0 8px; font-size: 14px; font-weight: 600; }
   .tools { flex: 1 1 100%; }
   .tools input { flex: 1; }
   .quick-opts > * { flex: 1 1 130px; max-width: none; }
+  .quick-opts .extra-fields > label { flex: 1 1 130px; }
+  .quick-opts .extra-fields select { width: 100%; max-width: none; }
   input, select, textarea { font-size: 16px; }
 }
