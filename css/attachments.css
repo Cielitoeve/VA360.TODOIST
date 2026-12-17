@@ -1,1 +1,42 @@
 /* Adjuntos */
+.attachments { display: grid; gap: 12px; }
+
+.attachments-icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.attachments-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.attachments-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 10px 14px 10px 10px; }
+.attachments-item + .attachments-item { border-top: 1px solid var(--line); }
+
+.attachments-thumb { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 8px; overflow: hidden; background: var(--hover); color: var(--muted); font-size: 26px; }
+.attachments-thumb img { width: 48px; height: 48px; object-fit: cover; }
+
+.attachments-info { display: grid; gap: 1px; min-width: 0; }
+.attachments-name { overflow-wrap: anywhere; }
+.attachments-details { color: var(--muted); font-size: 13px; }
+.attachments-missing { color: var(--danger); font-size: 13px; }
+
+.attachments-actions { display: flex; gap: 14px; }
+.attachments-actions a { text-decoration: none; }
+.attachments-actions a:hover { text-decoration: underline; }
+
+.attachments-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px; border: 1.5px dashed color-mix(in srgb, var(--muted) 50%, transparent); border-radius: 12px; }
+.attachments-over .attachments-zone { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.attachments-hint { color: var(--muted); font-size: 14px; }
+.attachments-progress { color: var(--accent); font-size: 14px; font-weight: 600; }
+
+.attachments-failures { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--danger); border-radius: 12px; color: var(--danger); font-size: 14px; }
+.attachments-failures ul { min-width: 0; margin: 0; padding: 4px 0; list-style: none; overflow-wrap: anywhere; }
+
+.attachments-count { display: inline-flex; align-items: center; gap: 4px; }
+.attachments-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* En pantallas táctiles no se puede arrastrar */
+@media (hover: none) {
+  .attachments-drag-hint { display: none; }
+}
+
+@media (max-width: 760px) {
+  .attachments-item { grid-template-columns: 48px minmax(0, 1fr); }
+  .attachments-actions { grid-column: 2; gap: 20px; }
+  .attachments-actions .link-btn { padding: 8px 0; font-size: 14px; }
+}
