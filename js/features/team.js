@@ -26,17 +26,15 @@
   });
 
   async function switchUser({ target }) {
-    const drafts = [...document.querySelectorAll('[data-draft]')];
     const newTitle = quickAdd.elements.title;
-    if ((hasUnsavedTask() || newTitle.value.trim() || drafts.some(isEdited))
+    if ((hasUnsavedWork() || newTitle.value.trim())
       && !confirm('Hay cambios sin guardar. ¿Cambiar de usuario y descartarlos?')) {
       target.value = currentUser().id;
       return;
     }
     // Lo que una persona dejó a medias no debe acabar guardado a nombre de otra.
-    forgetTaskForm();
+    discardUnsavedWork();
     newTitle.value = '';
-    for (const el of drafts) el.removeAttribute('data-draft');
     if (!await attempt(() => setCurrentUser(target.value))) render();
   }
 

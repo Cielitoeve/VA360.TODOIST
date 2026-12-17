@@ -102,7 +102,7 @@ async function commitAccess(change) {
       released++;
     }
   });
-  if (released) toast(released === 1 ? 'Una tarea ha quedado sin asignar.' : `${released} tareas han quedado sin asignar.`);
+  if (released) notify(released === 1 ? 'Una tarea ha quedado sin asignar.' : `${released} tareas han quedado sin asignar.`);
 }
 
 /* ---------- Proyectos ---------- */
@@ -139,7 +139,7 @@ async function deleteProject(id) {
   await commit(s => {
     s.projects = s.projects.filter(p => p.id !== id);
     for (const t of s.tasks) if (t.projectId === id) t.projectId = '';
-  }, 'Proyecto eliminado. Sus tareas siguen en «Todas».');
+  }, 'Proyecto eliminado. Sus tareas quedan sin proyecto: las ven quien las creó, su responsable y los administradores.');
 }
 
 /* ---------- Tareas ---------- */
@@ -278,11 +278,12 @@ async function deleteComment(id) {
 
 /** Guarda el contenido y después sus datos, para que nunca haya un adjunto sin archivo. */
 async function addAttachment(taskId, file) {
-  const check = () => allow('task.edit', existing('tasks', taskId, 'Esa tarea ya no existe.'));
+  const user = currentUser(); // puede cambiar mientras se guarda
+  const check = () => demand(can('task.edit', existing('tasks', taskId, 'Esa tarea ya no existe.'), user), 'No tienes permiso para hacer esto.');
   check();
   demand(file.size <= MAX_ATTACHMENT_SIZE, `«${file.name}» supera los 25 MB.`);
   const attachment = {
-    id: newId(), taskId, uploadedBy: currentUser().id, name: file.name || 'archivo', type: file.type || '',
+    id: newId(), taskId, uploadedBy: user.id, name: file.name || 'archivo', type: file.type || '',
     size: file.size, createdAt: Date.now(),
   };
   try {

@@ -14,14 +14,14 @@ async function restoreBackup(backup, data) {
 }
 
 $('#export').addEventListener('click', async () => {
-  let backup;
+  let url;
   try {
-    backup = await buildBackup();
+    const json = JSON.stringify(await buildBackup(), null, 2); // falla si los adjuntos ocupan demasiado
+    url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   } catch {
-    toast('No se ha podido preparar la copia.');
+    toast('No se ha podido preparar la copia. Puede que los adjuntos ocupen demasiado.');
     return;
   }
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
   h('a', { href: url, download: `tareas-${today()}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

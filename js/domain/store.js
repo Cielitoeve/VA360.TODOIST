@@ -6,6 +6,7 @@
 let state = null;
 let session = { userId: '', groupBy: '' };
 let commits = 0;
+let saveFailed = false;
 
 /** Aplica un cambio, repinta y guarda. Con `undoMessage` ofrece deshacerlo. */
 async function commit(change, undoMessage) {
@@ -29,11 +30,18 @@ async function commit(change, undoMessage) {
 async function save() {
   try {
     await repository.save(state);
+    saveFailed = false;
     return true;
   } catch {
+    saveFailed = true;
     toast('No se ha podido guardar. Exporta una copia para no perder los cambios.');
     return false;
   }
+}
+
+/** Aviso de que algo ha ido bien. Se calla si no se ha podido guardar, para no tapar ese error. */
+function notify(message) {
+  if (!saveFailed) toast(message);
 }
 
 async function loadState() {
@@ -47,7 +55,7 @@ async function loadState() {
     await repository.setAside('dañado');
     raw = null;
   }
-  session = sessionStore.load();
+  if (!session.userId) session = sessionStore.load();
   if (raw?.version === SCHEMA_VERSION) return;
 
   // Primer uso o datos antiguos: se guardan ya, para que los ids nuevos no cambien al recargar.

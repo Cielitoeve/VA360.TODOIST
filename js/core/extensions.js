@@ -5,7 +5,7 @@
  * tocar el código común. Todos los elementos llevan `key` único y `order` (menor = antes).
  *
  * views            Vista de lista en la barra lateral.
- *                  { name, test(task), count?: false, defaults?(): valores iniciales del formulario rápido }
+ *                  { name, test(task), count?: false, visible?(): bool, defaults?(): valores iniciales del formulario rápido }
  * pages            Pantalla completa en #key, enlazada en la barra lateral.
  *                  { name, render(): Node, visible?(): bool } Con `visible` falso no aparece ni se puede abrir.
  * groupings        Opción de «Agrupar». { name, groupOf(task): { order, name, color?, project?, late? } }

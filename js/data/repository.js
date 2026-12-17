@@ -35,7 +35,11 @@ const repository = {
   },
 };
 
-/** Preferencias de este navegador: quién lo usa y cómo agrupa. No forman parte de los datos del equipo. */
+/**
+ * Preferencias de este navegador: quién lo usa y cómo agrupa. No forman parte de los datos del equipo.
+ * Cada pestaña lee la sesión al abrirse: cambiar de usuario en una no cambia el de las demás, donde puede haber
+ * algo a medio escribir que acabaría a nombre de otra persona.
+ */
 const sessionStore = {
   key: `${STORAGE_PREFIX}-session`,
 
@@ -50,9 +54,5 @@ const sessionStore = {
 
   save(session) {
     try { localStorage.setItem(this.key, JSON.stringify(session)); } catch { /* solo es una preferencia */ }
-  },
-
-  onExternalChange(listener) {
-    addEventListener('storage', event => { if (event.key === this.key) listener(); });
   },
 };

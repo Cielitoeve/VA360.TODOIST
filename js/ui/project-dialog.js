@@ -29,9 +29,12 @@ projectForm.addEventListener('submit', async event => {
   const values = { name: name.value, color: color.value };
   for (const section of extensions.projectSections) Object.assign(values, section.read(projectSectionNodes[section.key]));
   if (project && extensions.projectSections.some(s => s.confirm && !s.confirm(project, values))) return;
+  // Solo lo modificado, para no deshacer lo que se haya cambiado en otra pestaña.
+  const changes = Object.fromEntries(Object.entries(values).filter(([key, value]) =>
+    JSON.stringify(value) !== JSON.stringify(project?.[key])));
   let id = project?.id;
   const saved = await attempt(async () => {
-    if (project) await updateProject(id, values);
+    if (project) await updateProject(id, changes);
     else id = await createProject(values);
   });
   if (!saved) return;

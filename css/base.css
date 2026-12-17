@@ -119,6 +119,8 @@ button:disabled { opacity: .55; cursor: default; }
 .nav .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav .count { color: var(--muted); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 
+.nav-empty { margin: 0; padding: 4px 10px; color: var(--muted); font-size: 13.5px; }
+
 .dot { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
 
 .avatar {
@@ -152,7 +154,8 @@ main { width: 100%; max-width: 860px; margin: 0 auto; padding: 28px 32px 96px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
 .heading { flex: 1 1 240px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
 .heading h1 { display: inline-flex; align-items: center; gap: 10px; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.tools { display: flex; gap: 8px; }
+.tools { display: flex; gap: 8px; min-width: 0; }
+.tools select { min-width: 0; }
 .tools input { width: 190px; min-width: 0; }
 
 .quick-add {
@@ -279,8 +282,9 @@ legend { padding: 0 0 8px; font-size: 14px; font-weight: 600; }
 
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: 24px;
+  inset: auto auto 24px 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   display: flex;
   align-items: center;

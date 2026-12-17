@@ -55,7 +55,9 @@ function normalize(data) {
   const ref = (ids, id) => (ids.has(String(id)) ? String(id) : '');
   const color = value => (Object.hasOwn(COLORS, value) ? value : Object.keys(COLORS)[0]);
   const due = value => (isDate(value) ? value : '');
-  const createdAt = row => Number(row.createdAt) || Date.now();
+  /** Timestamp válido, o 0. Uno fuera de rango haría fallar a Date al mostrarlo. */
+  const time = value => (Math.abs(Number(value)) <= 8.64e15 ? Number(value) : 0);
+  const createdAt = row => time(row.createdAt) || Date.now();
 
   const users = rows(data.users, 'name', u => ({
     name: String(u.name),
@@ -71,7 +73,7 @@ function normalize(data) {
   const projects = rows(data.projects, 'name', p => ({
     name: String(p.name),
     color: color(p.color),
-    icon: /^[a-z0-9-]{1,40}$/.test(p.icon) ? p.icon : '',
+    icon: typeof p.icon === 'string' && /^[a-z0-9-]{1,40}$/.test(p.icon) ? p.icon : '',
     memberIds: [...new Set(Array.isArray(p.memberIds) ? p.memberIds.map(String) : [])].filter(id => userIds.has(id)),
   }));
   const projectIds = idsOf(projects);
@@ -85,7 +87,7 @@ function normalize(data) {
     due: due(t.due),
     priority: Object.hasOwn(PRIORITIES, t.priority) ? Number(t.priority) : 0,
     createdAt: createdAt(t),
-    doneAt: Number(t.doneAt) || 0,
+    doneAt: time(t.doneAt),
   }));
   const taskIds = idsOf(tasks);
   const ofKnownTask = list => (Array.isArray(list) ? list : []).filter(row => taskIds.has(String(row?.taskId)));
@@ -100,14 +102,14 @@ function normalize(data) {
       title: String(s.title),
       due: due(s.due),
       createdAt: createdAt(s),
-      doneAt: Number(s.doneAt) || 0,
+      doneAt: time(s.doneAt),
     })),
     comments: rows(ofKnownTask(data.comments), 'text', c => ({
       taskId: String(c.taskId),
       authorId: ref(userIds, c.authorId),
       text: String(c.text),
       createdAt: createdAt(c),
-      editedAt: Number(c.editedAt) || 0,
+      editedAt: time(c.editedAt),
     })),
     attachments: rows(ofKnownTask(data.attachments), 'name', a => ({
       taskId: String(a.taskId),

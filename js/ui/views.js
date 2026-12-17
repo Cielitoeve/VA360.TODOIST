@@ -20,7 +20,7 @@ function currentView() {
     return { type: 'task', key, task: visible, name: visible?.title || 'Tarea no encontrada' };
   }
   const page = extensions.pages.find(p => p.key === key);
-  if (page && isPageVisible(page)) return { ...page, type: 'page' };
+  if (page && isVisible(page)) return { ...page, type: 'page' };
   const project = key.startsWith('p-') && visibleProjects().find(p => p.id === key.slice(2));
   if (project) {
     return {
@@ -29,10 +29,11 @@ function currentView() {
       defaults: () => ({ projectId: project.id }),
     };
   }
-  return { type: 'list', ...(extensions.views.find(v => v.key === key) || extensions.views.find(v => v.key === 'hoy')) };
+  return { type: 'list', ...(extensions.views.find(v => v.key === key && isVisible(v)) || extensions.views.find(v => v.key === 'hoy')) };
 }
 
-const isPageVisible = page => !page.visible || page.visible();
+/** Vale para vistas y pantallas. */
+const isVisible = item => !item.visible || item.visible();
 
 /* ---------- Agrupación ---------- */
 

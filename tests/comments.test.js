@@ -131,7 +131,7 @@
     assert(!app.visible(`${item('c1')} textarea`), 'la edición tampoco');
   });
 
-  test('comentarios: lo escrito sigue ahí al volver de la lista y avisa al cerrar', async () => {
+  test('comentarios: avisa al cerrar o al salir con algo a medias', async () => {
     const app = await openApp({ data: withComments(comment('c1')), userId: 'bruno', hash: 't-libre' });
     const closing = () => !app.window.dispatchEvent(new app.window.Event('beforeunload', { cancelable: true }));
     assert(!closing());
@@ -139,9 +139,13 @@
     app.click(button('edit', 'c1'));
     app.fill(`${item('c1')} textarea`, 'a medias');
     assert(closing());
+    app.confirmAnswer = false;
+    await app.go('todas');
+    equal([app.find(NEW_FIELD).value, app.find(`${item('c1')} textarea`).value], ['nuevo', 'a medias']);
+    app.confirmAnswer = true;
     await app.go('todas');
     await app.go('t-libre');
-    equal([app.find(NEW_FIELD).value, app.find(`${item('c1')} textarea`).value], ['nuevo', 'a medias']);
+    equal([app.find(NEW_FIELD).value, app.confirms.length], ['', 2]);
   });
 
   test('comentarios: una fecha imposible no rompe la pantalla', async () => {

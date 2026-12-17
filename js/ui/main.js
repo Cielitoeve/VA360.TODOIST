@@ -3,14 +3,15 @@
 /* Eventos globales y arranque. Es el último script en cargarse. */
 
 addEventListener('hashchange', () => {
+  if (!state) return;
   const leavingTask = loadedTask.id && location.hash !== `#t-${loadedTask.id}`;
-  if (leavingTask && hasUnsavedTask()) {
+  if (leavingTask && hasUnsavedWork()) {
     if (!confirm('Hay cambios sin guardar en la tarea. ¿Salir y descartarlos?')) {
       openTask(loadedTask.id);
       return;
     }
   }
-  if (leavingTask) forgetTaskForm();
+  if (leavingTask) discardUnsavedWork();
   const view = currentView();
   // Al volver de una tarea a la lista de la que se salió, la búsqueda sigue como estaba.
   if (view.type === 'page' || (view.type === 'list' && view.key !== lastListKey)) clearSearch();
@@ -19,7 +20,7 @@ addEventListener('hashchange', () => {
   if (view.type !== 'list') scrollTo(0, 0);
 });
 
-addEventListener('beforeunload', event => { if (hasUnsavedTask()) event.preventDefault(); });
+addEventListener('beforeunload', event => { if (hasUnsavedWork()) event.preventDefault(); });
 
 // Cambios hechos en otra pestaña.
 async function reload() {
@@ -27,15 +28,9 @@ async function reload() {
   hideToast();
   if (!await openData()) return;
   render();
-  resetQuickAdd();
+  refreshQuickAdd();
 }
 repository.onExternalChange(reload);
-sessionStore.onExternalChange(() => {
-  session = sessionStore.load();
-  hideToast();
-  render();
-  resetQuickAdd();
-});
 
 // Al volver a la pestaña puede haber cambiado el día.
 document.addEventListener('visibilitychange', () => { if (state && !document.hidden) render(); });
@@ -54,6 +49,7 @@ async function openData() {
     await loadState();
     return true;
   } catch (error) {
+    state = null;
     document.body.replaceChildren(h('main', { class: 'empty' },
       h('strong', {}, 'No se han podido abrir los datos'),
       error instanceof NewerVersionError ? error.message : 'Siguen guardados en este navegador y no se han modificado.'));

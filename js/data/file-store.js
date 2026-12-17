@@ -13,6 +13,7 @@ const fileStore = {
       request.onupgradeneeded = () => request.result.createObjectStore('files', { keyPath: 'id' });
       request.onsuccess = () => {
         request.result.onversionchange = () => { request.result.close(); this.db = null; };
+        request.result.onclose = () => { this.db = null; }; // el navegador puede cerrarla por su cuenta
         resolve(request.result);
       };
       request.onerror = () => { this.db = null; reject(request.error); };

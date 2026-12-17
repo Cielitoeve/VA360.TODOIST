@@ -62,10 +62,14 @@ for (const type of ['input', 'change']) taskForm.addEventListener(type, updateSa
 taskForm.addEventListener('submit', async event => {
   event.preventDefault();
   const { id } = loadedTask;
-  if (!await attempt(() => updateTask(id, taskFormChanges()))) return;
+  const changes = taskFormChanges();
+  const losesSight = changes.projectId === undefined && !can('task.view', { ...byId('tasks', id), ...changes });
+  if (losesSight && !confirm('Sin proyecto, esta tarea solo la ven quien la creó, su responsable y los administradores. Con este cambio dejarás de verla. ¿Continuar?')) return;
+  if (!await attempt(() => updateTask(id, changes))) return;
   forgetTaskForm();
-  render();
-  toast('Cambios guardados');
+  if (losesSight) closeTask();
+  else render();
+  notify('Cambios guardados');
 });
 $('[data-discard]', taskForm).addEventListener('click', () => {
   forgetTaskForm();

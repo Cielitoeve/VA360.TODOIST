@@ -9,6 +9,9 @@ function resetQuickAdd() {
   writeTaskForm(quickAdd, { title: quickAdd.elements.title.value, priority: 0, ...view.defaults?.() });
 }
 
+/** Actualiza las opciones sin perder lo que se estuviera rellenando. */
+const refreshQuickAdd = () => writeTaskForm(quickAdd, readTaskForm(quickAdd));
+
 quickAdd.addEventListener('submit', async event => {
   event.preventDefault();
   let id;
@@ -17,7 +20,7 @@ quickAdd.addEventListener('submit', async event => {
   clearSearch();
   render();
   if (task && !currentView().test?.(task)) {
-    toast(`Añadida en ${projectOf(task)?.name || (task.due > today() ? 'Próximas' : task.due ? 'Hoy' : 'Todas')}`);
+    notify(`Añadida en ${projectOf(task)?.name || (task.due > today() ? 'Próximas' : task.due ? 'Hoy' : 'Todas')}`);
   }
   quickAdd.elements.title.value = '';
   resetQuickAdd();

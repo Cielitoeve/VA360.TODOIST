@@ -39,6 +39,17 @@ function rememberInputs() {
   };
 }
 
+/* ---------- Cambios sin guardar ---------- */
+
+const editedDrafts = () => [...document.querySelectorAll('[data-draft]')].filter(isEdited);
+/** Hay algo a medias en el formulario de la tarea o en un campo con data-draft. */
+const hasUnsavedWork = () => hasUnsavedTask() || editedDrafts().length > 0;
+/** Lo descarta; hay que llamar después a render(). */
+function discardUnsavedWork() {
+  forgetTaskForm();
+  for (const el of editedDrafts()) el.removeAttribute('data-draft');
+}
+
 const isEdited = el => (el.options
   ? [...el.options].some(o => o.selected !== o.defaultSelected)
   : el.value !== el.defaultValue);

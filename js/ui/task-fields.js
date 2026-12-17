@@ -25,6 +25,8 @@ function writeTaskForm(form, values) {
   for (const key of ['title', 'notes', 'projectId', 'due', 'priority']) {
     if (form.elements[key]) form.elements[key].value = values[key] ?? '';
   }
+  // El proyecto puede haber desaparecido o dejado de verse.
+  if (form.elements.projectId.selectedIndex < 0) form.elements.projectId.value = '';
   mountTaskFields(form, values);
 }
 

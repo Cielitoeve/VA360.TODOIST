@@ -140,6 +140,7 @@ async function openApp({ data, userId, hash = 'todas' } = {}) {
 }
 
 async function ready(app) {
+  app.errors.push(...(app.window.loadErrors || []));
   app.window.addEventListener('error', event => app.errors.push(event.message));
   app.window.addEventListener('unhandledrejection', event => app.errors.push(String(event.reason)));
   app.window.confirm = message => { app.confirms.push(message); return app.confirmAnswer; };

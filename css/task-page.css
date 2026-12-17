@@ -11,7 +11,7 @@
 .task-form footer { display: flex; gap: 8px; }
 .task-form-title { width: 100%; padding-left: 0; border-color: transparent; background: none; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
 .task-form-title:hover:enabled { border-color: var(--line); }
-.task-form :disabled { opacity: 1; color: inherit; }
+.task-form :is(input, select, textarea):disabled { opacity: 1; color: inherit; }
 
 .task-info { margin: 10px 4px 0; color: var(--muted); font-size: 13px; }
 .task-section { margin-top: 30px; }

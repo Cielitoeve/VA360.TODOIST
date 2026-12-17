@@ -16,8 +16,7 @@
       return false;
     }
     if (!await attempt(() => assignTask(task.id, user.id))) return false;
-    // Si ya hay un aviso es que no se ha podido guardar, y no hay que taparlo.
-    if ($('#toast').hidden) toast(`Asignada a ${user.name}`);
+    notify(`Asignada a ${user.name}`);
     return true;
   }
 
@@ -143,6 +142,7 @@
 
   extend('views', {
     key: 'asignadas-a-mi', order: 40, name: 'Asignadas a mí',
+    visible: () => currentUser().role !== 'guest', // a un invitado no se le pueden asignar tareas
     test: task => !task.doneAt && task.assigneeId === currentUser().id,
     defaults: () => ({ assigneeId: currentUser().id }),
   });

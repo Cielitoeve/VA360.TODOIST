@@ -145,10 +145,6 @@
       count, h('span', { class: 'comments-count-label' }, count === 1 ? ' comentario' : ' comentarios'));
   }
 
-  addEventListener('beforeunload', event => {
-    if ([...document.querySelectorAll('.comments-field')].some(isEdited)) event.preventDefault();
-  });
-
   extend('taskSections', { key: 'comments', order: 30, title: 'Comentarios', render: renderSection });
   extend('rowMeta', { key: 'comments', order: 30, render: renderCount });
 }

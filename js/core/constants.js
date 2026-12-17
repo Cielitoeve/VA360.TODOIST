@@ -8,6 +8,12 @@
 // Con ?datos=prueba la app usa otro almacenamiento: los tests nunca tocan los datos reales.
 const STORAGE_PREFIX = new URLSearchParams(location.search).get('datos') === 'prueba' ? 'todo-app-prueba' : 'todo-app';
 
+// Los tests miran aquí si algún script falló al cargarse, antes de que puedan escuchar ellos.
+if (STORAGE_PREFIX !== 'todo-app') {
+  window.loadErrors = [];
+  addEventListener('error', event => window.loadErrors.push(event.message));
+}
+
 const COLORS = {
   '#d6453d': 'Rojo',
   '#d9730d': 'Naranja',

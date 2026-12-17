@@ -119,3 +119,117 @@ test('copia: se exporta e importa completa', async () => {
   await app.get('restoreBackup(backup, normalize(backup))');
   equal(app.stored().tasks.length, 4);
 });
+
+test('avisos: un error al guardar no lo tapa el aviso de éxito', async () => {
+  const app = await openApp({ data: fixture(), hash: 't-libre' });
+  app.get("repository.save = async () => { throw new Error('lleno'); }");
+  app.fill('#task-form [name=title]', 'Otro');
+  app.submit('#task-form');
+  await app.until(() => app.visible('#toast'));
+  await wait(50);
+  assert(app.text('#toast').includes('No se ha podido guardar'));
+});
+
+test('avisos: se ven por encima de un diálogo', async () => {
+  const app = await openApp({ data: fixture() });
+  app.click('#new-project');
+  app.get("toast('Aviso')");
+  const box = app.find('#toast').getBoundingClientRect();
+  // Lo de fuera de un diálogo modal no recibe el puntero, así que se mira la capa y no el elemento bajo el punto.
+  assert(app.$('#toast').matches(':popover-open') && box.bottom <= 900 && box.width > 0);
+});
+
+test('sin guardar: un comentario a medias avisa al pasar a otra tarea y no viaja con ella', async () => {
+  const app = await openApp({ data: fixture(), hash: 't-libre' });
+  app.fill('.comments-field', 'A medias');
+  app.confirmAnswer = false;
+  await app.go('t-de-bruno');
+  equal([app.window.location.hash, app.find('.comments-field').value], ['#t-libre', 'A medias']);
+  app.confirmAnswer = true;
+  await app.go('t-de-bruno');
+  equal([app.find('.comments-field').value, app.confirms.length], ['', 2]);
+});
+
+test('otra pestaña: sus cambios no borran lo elegido en el formulario rápido', async () => {
+  const app = await openApp({ data: fixture() });
+  app.fill('#quick-add [name=projectId]', 'web');
+  app.fill('#quick-add [name=assigneeId]', 'bruno');
+  app.fill('#quick-add [name=priority]', '3');
+  const data = fixture();
+  data.tasks[0].title = 'Cambiada fuera';
+  localStorage.setItem('todo-app-prueba', JSON.stringify(data));
+  await app.until(() => app.document.body.textContent.includes('Cambiada fuera'));
+  equal(['projectId', 'assigneeId', 'priority'].map(n => app.find(`#quick-add [name=${n}]`).value), ['web', 'bruno', '3']);
+});
+
+test('tarea: avisa si al soltarla se va a dejar de ver', async () => {
+  const data = fixture();
+  data.tasks[3].assigneeId = 'bruno';
+  const app = await openApp({ data, userId: 'bruno', hash: 't-suelta' });
+  app.fill('#task-form [name=assigneeId]', '');
+  app.confirmAnswer = false;
+  app.submit('#task-form');
+  equal([app.confirms.length, app.stored().tasks[3].assigneeId], [1, 'bruno']);
+  app.confirmAnswer = true;
+  app.submit('#task-form');
+  await app.until(() => app.visible('#list'));
+  equal(app.stored().tasks[3].assigneeId, '');
+});
+
+test('recorrido: el equipo completo, de los datos antiguos a la copia', async () => {
+  const app = await openApp({ data: { projects: [{ id: 'p1', name: 'Casa', color: '#3f8f3f' }], tasks: [{ id: 't1', title: 'Antigua', projectId: 'p1' }] }, hash: 'equipo' });
+  equal(app.stored().projects[0].icon, '', 'un proyecto antiguo no tiene icono');
+  for (const [name, role] of [['Marta Gil', 'member'], ['Iván Sol', 'guest']]) {
+    app.click('[data-focus="team-new"]');
+    app.fill('#team-dialog [name=name]', name);
+    app.click(`#team-dialog [name=role][value=${role}]`);
+    app.submit('#team-dialog form');
+    await app.until(() => !app.$('#team-dialog'));
+  }
+  const [, marta, ivan] = app.stored().users;
+
+  await app.go('p-p1');
+  app.click('#edit-project');
+  app.$('#project-dialog [name=icon][value=home]').click();
+  for (const { id } of [marta, ivan]) app.$(`#project-dialog .access-members [value="${id}"]`).click();
+  app.submit('#project-dialog form');
+  await app.until(() => !app.$('#project-dialog').open);
+  equal(app.stored().projects[0].icon, 'home');
+  assert(app.stored().projects[0].memberIds.includes(ivan.id));
+
+  app.fill('#quick-add [name=title]', 'Para Marta');
+  app.fill('#quick-add [name=assigneeId]', marta.id);
+  app.submit('#quick-add');
+  await app.until(() => app.stored().tasks[1]?.assigneeId === marta.id);
+  app.click('[data-focus="assign-me-t1"]');
+  await app.until(() => app.stored().tasks[0].assigneeId === app.stored().users[0].id);
+
+  await app.go('t-t1');
+  app.fill('[name=title].subtask-input', 'Primer paso');
+  app.submit('.subtask-form');
+  await app.until(() => app.stored().subtasks.length === 1);
+  app.fill('.comments-field', 'Hola, equipo');
+  app.submit('.comments-form');
+  await app.until(() => app.stored().comments.length === 1);
+  const transfer = new app.window.DataTransfer();
+  transfer.items.add(new app.window.File(['%PDF-1.4'], 'plano.pdf', { type: 'application/pdf' }));
+  const input = app.$('.attachments-zone input');
+  input.files = transfer.files;
+  input.dispatchEvent(new app.window.Event('change'));
+  await app.until(() => app.stored().attachments.length === 1);
+
+  app.window.backup = JSON.parse(JSON.stringify(await app.get('buildBackup()')));
+  const before = app.stored();
+  await app.get("deleteTask('t1')");
+  await app.get(`fileStore.delete('${before.attachments[0].id}')`);
+  await app.get('restoreBackup(backup, normalize(backup))');
+  equal(app.stored(), before, 'la copia lo recupera todo');
+  equal(await (await app.get(`fileStore.get('${before.attachments[0].id}')`)).text(), '%PDF-1.4');
+
+  app.fill('[data-focus="team-switch"]', ivan.id);
+  await app.reload();
+  await app.until(() => app.visible('[data-focus^="attachment-open-"]'));
+  assert(app.$('#task-form fieldset').disabled && !app.$('.attachments-zone') && !app.$('.subtask-form'));
+  assert(app.visible('.comments-form'), 'la invitada puede comentar');
+  assert(!app.$('[href="#equipo"]') && !app.$('[href="#asignadas-a-mi"]'));
+});
