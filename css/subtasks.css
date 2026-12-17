@@ -1,1 +1,36 @@
 /* Subtareas */
+.subtask-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.subtask-bar { flex: 1; height: 6px; overflow: hidden; border-radius: 3px; background: var(--line); }
+.subtask-bar::before { content: ""; display: block; width: var(--done); height: 100%; background: var(--accent); }
+
+.subtasks { margin: 0 0 12px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.subtask { display: flex; align-items: flex-start; gap: 4px; border-bottom: 1px solid var(--line); }
+.subtask:hover { background: var(--hover); }
+.subtask-body { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; padding: 11px 8px 11px 2px; }
+.subtask-title { min-width: 0; overflow-wrap: anywhere; }
+.subtask.done .subtask-title { color: var(--muted); text-decoration: line-through; }
+.subtask-due { color: var(--muted); font-size: 13px; }
+.subtask-due.late { color: var(--danger); font-weight: 600; }
+.subtask-due.today { color: var(--accent); font-weight: 600; }
+
+/* Quien no puede editar ve el estado, no una casilla. */
+.subtask-mark { flex: none; display: grid; place-items: center; width: 40px; height: 44px; color: var(--muted); }
+.subtask-mark::before { content: ""; width: 8px; height: 8px; border: 2px solid; border-radius: 50%; }
+.subtask.done .subtask-mark::before { width: 6px; height: 11px; margin-top: -3px; border-width: 0 2.5px 2.5px 0; border-radius: 0; transform: rotate(45deg); }
+
+.subtask-icon { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.subtask-btn { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: 4px 0; color: var(--muted); }
+.subtask-btn:hover { color: var(--ink); }
+.subtask-btn.remove:hover { color: var(--danger); }
+
+.subtask-form { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.subtask > .subtask-form { padding: 8px; }
+.subtask-input { flex: 1 1 220px; min-width: 0; }
+
+.subtask-count { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.subtask-count .subtask-icon { width: 15px; height: 15px; }
+
+@media (max-width: 760px) {
+  .subtask-input { flex-basis: 100%; }
+  .subtask-form [type=date] { flex: 1 1 130px; min-width: 0; }
+}
