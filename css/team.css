@@ -1,1 +1,80 @@
 /* Usuarios y sesión */
+
+/* Usuario actual, en la barra lateral */
+.team-current {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.team-who { flex: 1; min-width: 0; line-height: 1.25; }
+.team-who > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-name { font-weight: 600; }
+.team-role-name { color: var(--muted); font-size: 13px; }
+
+.team-switch:hover { background: var(--hover); }
+.team-switch::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.team-switch select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.team-switch:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Pantalla «Equipo» */
+.team-notice { margin: 0 0 20px; padding: 10px 14px; border-radius: var(--radius); background: var(--hover); font-size: 14px; }
+
+/* El botón cabe junto al título también en el móvil. */
+.team-page .heading { flex-basis: auto; }
+
+.team-list { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.team-user { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.team-user .avatar { width: 38px; height: 38px; font-size: 14px; }
+.team-info { flex: 1 1 200px; min-width: 0; }
+.team-info p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+.team-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.team-title strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.team-badge { padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; font-size: 12.5px; }
+.team-me { color: var(--accent); font-size: 13px; font-weight: 600; }
+.team-actions { display: flex; gap: 8px; }
+
+.team-inactive { margin-top: 34px; }
+.team-inactive h2 { font-size: 17px; }
+.team-inactive > p { margin: 4px 0 12px; color: var(--muted); font-size: 14px; }
+.team-inactive .avatar { filter: grayscale(1); opacity: .7; }
+
+/* Diálogo de usuario */
+.team-roles { display: grid; gap: 8px; }
+dialog .team-role {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+dialog .team-role:hover { background: var(--hover); }
+dialog .team-role:has(:checked) { border-color: var(--accent); }
+dialog .team-role input { flex: none; width: 16px; height: 16px; min-height: 0; margin: 3px 0 0; accent-color: var(--accent); }
+.team-role strong { display: block; font-weight: 600; }
+.team-role span span { color: var(--muted); font-size: 13.5px; }
+.team-error { margin: 0; color: var(--danger); font-size: 14px; }
+.team-error:empty { display: none; }
+
+@media (max-width: 760px) {
+  .team-current { margin-bottom: 8px; padding: 6px 10px; }
+  /* Los botones bajan a su propia línea, alineados con el nombre. */
+  .team-info { flex-basis: calc(100% - 52px); }
+  .team-actions { flex: 1 1 100%; padding-left: 52px; }
+}
