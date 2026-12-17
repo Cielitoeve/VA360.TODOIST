@@ -1,1 +1,22 @@
 /* Comentarios */
+.comments-list { display: grid; gap: 18px; margin: 0 0 20px; padding: 0; list-style: none; }
+.comments-item, .comments-new { display: flex; align-items: flex-start; gap: 10px; }
+.comments-empty { margin: 0 0 14px; color: var(--muted); }
+
+.comments-body, .comments-form { flex: 1; min-width: 0; }
+.comments-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 26px; padding-top: 2px; color: var(--muted); font-size: 13px; }
+.comments-head strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.comments-edited { font-style: italic; }
+.comments-text { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.comments-actions { display: flex; gap: 16px; }
+
+.comments-field { display: block; width: 100%; min-height: 64px; max-height: 50vh; resize: vertical; field-sizing: content; }
+.comments-field::placeholder { color: var(--muted); opacity: 1; }
+.comments-form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.comments-hint { margin-left: 4px; color: var(--muted); font-size: 13px; }
+/* Sin teclado físico el atajo no sirve. */
+@media (hover: none) { .comments-hint { display: none; } }
+
+.comments-count { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.comments-count svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.comments-count-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
