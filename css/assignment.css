@@ -1,1 +1,44 @@
 /* Asignación de tareas */
+.assign-person { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.assign-person .avatar { width: 20px; height: 20px; font-size: 9px; }
+.assign-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.assign-actions { flex: none; display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 0; }
+.assign-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.assign-btn:hover { border-color: var(--line); background: var(--surface); color: var(--ink); }
+.assign-other { display: grid; place-items: center; width: 36px; padding: 0; }
+.assign-other svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+.assign-dialog { width: min(380px, calc(100vw - 24px)); }
+.assign-task { margin: 4px 0 14px; color: var(--muted); overflow-wrap: anywhere; }
+.assign-people { max-height: 50vh; margin: 0 -8px; padding: 2px; overflow-y: auto; list-style: none; }
+.assign-people button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+.assign-people button:hover { background: var(--hover); }
+.assign-people button:focus-visible { outline-offset: -2px; }
+
+/* En móvil los botones bajan a su propia línea, para no estrechar el título. */
+@media (max-width: 760px) {
+  .task:has(> .assign-actions) { flex-wrap: wrap; }
+  .assign-actions { order: 1; flex: 1 0 100%; gap: 8px; padding: 0 6px 8px 44px; }
+  .assign-btn { min-height: 40px; border-color: var(--line); background: var(--surface); }
+  .assign-other { width: 44px; }
+}
