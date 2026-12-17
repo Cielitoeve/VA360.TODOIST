@@ -1,1 +1,36 @@
 /* Iconos de proyecto */
+.project-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  /* Mezclado con el color del texto, que cambia con el tema, para que el trazo fino contraste en claro y en oscuro. */
+  stroke: color-mix(in srgb, var(--c) 78%, var(--ink));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Ocupa lo mismo que el punto, para que los nombres queden alineados con los de proyectos sin icono. */
+.nav .project-icon, .group-head .project-icon { margin-inline: -3px; }
+.meta .project-icon { width: 16px; height: 16px; }
+.heading h1 .project-icon { width: 24px; height: 24px; }
+
+/* Selector del diálogo: el propio radio es la casilla y el dibujo va encima, en la misma celda. */
+.icon-picker-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.icon-picker label { place-items: center; gap: 0; cursor: pointer; }
+.icon-picker label > * { grid-area: 1 / 1; }
+.icon-picker input {
+  appearance: none;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+.icon-picker input:hover { background: var(--hover); }
+.icon-picker input:checked { border: 2px solid var(--ink); background: color-mix(in srgb, var(--c) 16%, transparent); }
+.icon-picker .project-icon { width: 24px; height: 24px; pointer-events: none; }
+.icon-picker .icon-picker-none { grid-column: span 3; }
+.icon-picker-text { display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
